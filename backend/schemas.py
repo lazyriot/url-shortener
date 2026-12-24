@@ -15,3 +15,20 @@ class UserResponse(BaseModel):
     email: EmailStr
 
     model_config = {"from_attributes": True}
+
+
+
+
+
+
+
+class UrlCreate(BaseModel):
+    original_url: str
+
+
+class UrlResponse(BaseModel):
+    id: int
+    original_url: str
+    short_code: str
+
+    model_config = {"from_attributes": True}

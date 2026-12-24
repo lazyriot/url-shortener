@@ -7,3 +7,6 @@ Currently in development.
 
 ## Tech Stack
 Flutter
+FastiApi
+Postgresql
+argon2
