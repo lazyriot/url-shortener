@@ -52,12 +52,14 @@ def verify_token(token: str):
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms= [ALGORITHM])
         return payload
+    
     except jwt.InvalidTokenError:
         return None
 
 
 
 def get_current_user(token:str = Depends(oauth2_scheme), db:Session = Depends(get_db)):
+    
     payload = verify_token(token)
     if payload is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="could not verify credentials")
@@ -65,6 +67,10 @@ def get_current_user(token:str = Depends(oauth2_scheme), db:Session = Depends(ge
     user_id = payload.get("sub")
     if user_id is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="could not verify credentials")
+    try:
+        user_id = int(user_id)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail= "could not verify credentials")
 
     user = db.query(User).filter(User.id == int(user_id)).first()
     if user is None:
