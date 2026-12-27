@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiService {
-  static const String BaseUrl = "http://127.0.0.1:8000";
+  static const String BaseUrl = "https://url-shortener-api-iyf9.onrender.com";
 
   static Future<Map<String, dynamic>> signup(
     String username,
