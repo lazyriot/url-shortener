@@ -132,7 +132,7 @@ class _SignupPageState extends State<SignupPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "shortly.",
+                    "shrtn.",
                     style: TextStyle(
                       color: accent,
                       fontSize: 18,

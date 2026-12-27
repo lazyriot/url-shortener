@@ -349,7 +349,7 @@ class _HomepageState extends State<Homepage> {
         elevation: 0,
         titleSpacing: 24,
         title: const Text(
-          "shortener.",
+          "shrtn.",
           style: TextStyle(
             color: primaryText,
             fontWeight: FontWeight.bold,
