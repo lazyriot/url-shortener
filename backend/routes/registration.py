@@ -24,9 +24,9 @@ def signup(user: schemas.Signup, db:Session = Depends(get_db)):
 def signin(user: schemas.Signin, db:Session = Depends(get_db)):
     existing_user = db.query(User).filter(User.username == user.username).first()
     if existing_user is None:
-        raise HTTPException(status_code=401, detail="Invalid credential")
+        raise HTTPException(status_code=401, detail="invalid username")
     if not verify_password(user.password, existing_user.hashed_pass):
-        raise HTTPException(status_code=401, detail= "Invalid credential")
+        raise HTTPException(status_code=401, detail= "Invalid password")
 
     access_token = create_access_token(data= {"sub" : str(existing_user.id)})
-    return {"Message" : "Login successfull", "acess_toke": access_token, "token_type": "bearer"}
+    return {"Message" : "Login successfull", "access_token": access_token, "token_type": "bearer"}

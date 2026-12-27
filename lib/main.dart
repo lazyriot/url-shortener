@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:short_url/auth/signin.dart';
 import 'package:short_url/auth/signup.dart';
+import 'package:short_url/authGate.dart';
 import 'homepage.dart';
 
 void main(){
@@ -13,7 +14,8 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      initialRoute: '/signup',
+      home: Authgate(),
+      debugShowCheckedModeBanner: false,
       routes: {
         '/home':(context) => Homepage(),
         '/signin':(context) => SigninPage(),

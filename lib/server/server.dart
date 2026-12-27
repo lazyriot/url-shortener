@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiService {
-  static const String BaseUrl = "http://192.168.1.5:8000";
+  static const String BaseUrl = "http://127.0.0.1:8000";
 
   static Future<Map<String, dynamic>> signup(
     String username,
@@ -45,7 +45,7 @@ class ApiService {
       url,
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({"username": username, "password": password}),
-    );
+    ).timeout(const Duration(seconds: 60));
     final data = jsonDecode(response.body);
     if (response.statusCode == 200) {
       final token = data["access_token"];
@@ -58,4 +58,89 @@ class ApiService {
       return {"success": false, "message": data["detail"] ?? "Login failed"};
     }
   }
+
+
+
+  static Future<Map<String, dynamic>> createurl(String originalUrl) async{
+    final token = await const FlutterSecureStorage().read(key: "access_token");
+    final url = Uri.parse("$BaseUrl/urls/");
+    final response = await http.post(url, headers: {"Content-Type": "application/json", "Authorization": "Bearer $token"},
+     body: json.encode({"original_url" :originalUrl}));
+    final data = json.decode(response.body);
+    if (response.statusCode ==200 || response.statusCode == 201){
+      return {"success": true,
+      "message": "URL shortened successfully",
+      "data": data,};
+    } else{
+      return { "success" : false, "message": data["detail"]?? "Failed to shorten url", "statusCode": response.statusCode};
+    }
+  }
+
+
+  static Future<Map<String, dynamic>> geturl() async{
+    final token = await FlutterSecureStorage().read(key: "access_token");
+    final url = Uri.parse("$BaseUrl/urls/");
+    final response = await http.get(url, headers: {"Authorization": "Bearer $token"});
+    final data = json.decode(response.body);
+    if (response.statusCode ==200) {
+      return {"success": true,
+      "data": data,};
+    } return {
+    "success": false,
+    "message": data["detail"] ?? "Failed to fetch URLs",
+  };
+  }
+
+
+
+  static Future<Map<String, dynamic>> deleteUrl(int urlId) async{
+    final token = await FlutterSecureStorage().read(key: "access_token");
+    final url = Uri.parse("$BaseUrl/urls/$urlId");
+    final response = await http.delete(url, headers: {"Authorization": "Bearer $token"}).timeout(const Duration(seconds: 60));
+    
+    if (response.statusCode ==200) {
+      return {"success": true,
+      "message": "url deleted successfully",};
+    } 
+    final data = json.decode(response.body);
+    return {
+    "success": false,
+    "message": data["detail"] ?? "Failed to delete URLs",
+  };
+    
+  }
+
+
+
+  static Future<bool> checkAuth() async {
+  final token = await const FlutterSecureStorage().read(
+    key: "access_token",
+  );
+
+  if (token == null) return false;
+
+  final result = await geturl();
+
+  if (result["success"]) {
+    return true;
+  }
+
+  if (result["statusCode"] == 401 ||
+      result["statusCode"] == 403) {
+    await const FlutterSecureStorage().delete(
+      key: "access_token",
+    );
+    return false;
+  }
+
+  throw Exception(result["message"] ?? "Unable to verify authentication");
+}
+
+
+
+static Future<void> logout() async {
+  await const FlutterSecureStorage().delete(
+    key: "access_token",
+  );
+}
 }

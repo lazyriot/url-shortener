@@ -4,9 +4,17 @@ from fastapi import FastAPI, Depends
 # from sqlalchemy.orm import Session
 from routes import registration, urls
 from security import get_current_user
+from fastapi.middleware.cors import CORSMiddleware
 
 Base.metadata.create_all(bind = engine)
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.include_router(registration.router)
 app.include_router(urls.router)
 app.include_router(urls.public_router)
